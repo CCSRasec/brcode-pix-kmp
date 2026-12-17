@@ -1,0 +1,30 @@
+CREATE TABLE GeneratedCode (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    payload TEXT NOT NULL UNIQUE,
+    key_type TEXT NOT NULL,
+    key_value TEXT NOT NULL,
+    merchant_name TEXT NOT NULL,
+    merchant_city TEXT NOT NULL,
+    amount_cents INTEGER,
+    txid TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX generated_code_created_at ON GeneratedCode(created_at);
+
+selectAll:
+SELECT * FROM GeneratedCode ORDER BY created_at DESC, id DESC;
+
+upsert:
+INSERT OR REPLACE INTO GeneratedCode(payload, key_type, key_value, merchant_name, merchant_city, amount_cents, txid, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+trimTo:
+DELETE FROM GeneratedCode
+WHERE id NOT IN (SELECT id FROM GeneratedCode ORDER BY created_at DESC, id DESC LIMIT :limit);
+
+deleteById:
+DELETE FROM GeneratedCode WHERE id = ?;
+
+deleteAll:
+DELETE FROM GeneratedCode;
