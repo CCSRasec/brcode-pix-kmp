@@ -2,6 +2,19 @@ import Shared
 import SwiftUI
 
 struct HistoryView: View {
+    private static let dateFormat: Date.VerbatimFormatStyle = {
+        let hour = Date.FormatStyle.Symbol.VerbatimHour.twoDigits(
+            clock: .twentyFourHour, hourCycle: .zeroBased)
+        return Date.VerbatimFormatStyle(
+            format: """
+                \(day: .twoDigits)/\(month: .twoDigits)/\(year: .defaultDigits) \
+                \(hour: hour):\(minute: .twoDigits)
+                """,
+            timeZone: .current,
+            calendar: Calendar(identifier: .gregorian)
+        )
+    }()
+
     @StateObject private var model = SharedViewModel(
         create: { $0.history() },
         observer: { $0.observer }
@@ -65,7 +78,7 @@ struct HistoryView: View {
             HStack {
                 Text(item.amountText)
                 Text("·")
-                Text(date, format: .dateTime.day().month().year().hour().minute())
+                Text(date, format: Self.dateFormat)
                 if copiedId == item.id {
                     Text("· copiado").foregroundStyle(.green)
                 }

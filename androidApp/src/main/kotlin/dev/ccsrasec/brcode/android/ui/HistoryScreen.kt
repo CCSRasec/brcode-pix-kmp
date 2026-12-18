@@ -33,8 +33,10 @@ import dev.ccsrasec.brcode.presentation.HistoryItemUi
 import dev.ccsrasec.brcode.presentation.HistoryViewModel
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import java.text.DateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun HistoryScreen(
@@ -100,7 +102,7 @@ private fun HistoryRow(
     onCopy: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(item.createdAtEpochMillis))
+    val date = HISTORY_DATE.format(Instant.ofEpochMilli(item.createdAtEpochMillis).atZone(ZoneId.systemDefault()))
     Card(onClick = onCopy, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -112,3 +114,5 @@ private fun HistoryRow(
         }
     }
 }
+
+private val HISTORY_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR"))
